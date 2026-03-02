@@ -142,16 +142,25 @@
     .nav__hamburger.is-active span:nth-child(2) { opacity: 0; }
     .nav__hamburger.is-active span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
 
+    /* Mobile menu: always in DOM flow on mobile, hidden via max-height */
     .nav__mobile-menu {
-      display: none;
       width: 100%;
       overflow: hidden;
       max-height: 0;
-      transition: max-height 0.35s ease;
+      transition: max-height 0.4s ease;
       list-style: none;
+      padding-bottom: 0;
     }
 
-    .nav__mobile-menu.is-open { max-height: 300px; }
+    .nav__mobile-menu.is-open {
+      max-height: 400px;
+      padding-bottom: 10px;
+    }
+
+    /* Hide entirely on desktop */
+    @media (min-width: 1025px) {
+      .nav__mobile-menu { display: none !important; }
+    }
 
     .nav__mobile-menu li {
       padding: 12px 0;
@@ -163,6 +172,7 @@
       font-weight: var(--fw-bold);
       font-size: var(--fs-body);
       color: var(--color-blue-light);
+      display: block;
     }
 
     /* =====================================================
@@ -327,12 +337,10 @@
 
     .card-container {
       display: flex;
+      flex-direction: row;
       gap: 35px;
-      height: 358px;
-      align-items: flex-start;
-      justify-content: center;
+      align-items: stretch;
       width: 100%;
-      flex-shrink: 0;
     }
 
     /* Cards are <a> tags */
@@ -346,22 +354,18 @@
       padding: 50px;
       border-radius: 12px;
       border: 2px solid var(--color-border-light);
-      align-self: stretch;
-      overflow: hidden;
       color: inherit;
       cursor: pointer;
+      text-decoration: none;
+      box-sizing: border-box;
     }
 
     .case-card--blue {
-      background-image:
-        linear-gradient(90deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 100%),
-        linear-gradient(90deg, #0071bc 0%, #0071bc 100%);
+      background-color: #eef5fb;
     }
 
     .case-card--green {
-      background-image:
-        linear-gradient(90deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 100%),
-        linear-gradient(90deg, #21c11a 0%, #21c11a 100%);
+      background-color: #eef8ed;
     }
 
     .case-card__title {
@@ -389,6 +393,7 @@
       width: 100%;
       flex-shrink: 0;
       margin-top: auto;
+      padding-top: 0;
     }
 
     .case-card__link-text {
@@ -516,9 +521,9 @@
         --fs-tagline: 28px;
       }
 
-      .nav__links      { display: none; }
-      .nav__hamburger  { display: flex; }
-      .nav__mobile-menu { display: block; }
+      .nav__links       { display: none; }
+      .nav__hamburger   { display: flex; }
+      .nav__mobile-menu { display: block; } /* visible in DOM, height=0 until toggled */
 
       .fold__landing {
         flex-wrap: wrap;
@@ -531,11 +536,14 @@
 
       .card-container {
         flex-direction: column;
-        height: auto;
         gap: 20px;
       }
 
-      .case-card { height: auto; padding: 40px; }
+      .case-card {
+        flex: none;
+        padding: 36px;
+        width: 100%;
+      }
     }
 
     /* =====================================================
@@ -562,7 +570,11 @@
       .fold__deco-border--green { top: 5.11%; right: 6.39%; bottom: 2.55%;  left: 3.33%;  }
       .fold__bio-pic            { top: 7.66%; right: 9.72%; bottom: 0;      left: 0;      }
 
-      .case-card { padding: 28px 24px; }
+      .case-card {
+        flex: none;
+        padding: 28px 24px;
+        width: 100%;
+      }
       .scroll-down { width: 60px; height: 60px; }
 
       .case-studies__inner,
@@ -743,7 +755,7 @@
             </a>
 
             <!-- Email -->
-            <a class="social__icon social__icon--email" href="mailto:langbl28@gmail.com" aria-label="Email Brandon">
+            <a class="social__icon social__icon--email" href="/cdn-cgi/l/email-protection#d6bab7b8b1b4bae4ee96b1bbb7bfbaf8b5b9bb" aria-label="Email Brandon">
               <svg xmlns="http://www.w3.org/2000/svg" width="26" height="24" fill="none" viewBox="0 0 26 24">
                 <g clip-path="url(#email-clip)">
                   <path fill="#182823" d="M25.655 4.552A4.55 4.55 0 0 0 21.103 0H4.552A4.55 4.55 0 0 0 0 4.552v14.896A4.55 4.55 0 0 0 4.552 24h16.551a4.55 4.55 0 0 0 4.552-4.552V4.552Zm-2.483 14.896a2.07 2.07 0 0 1-2.069 2.07H4.552a2.07 2.07 0 0 1-2.07-2.07V8.975l6.621 4.73a6.401 6.401 0 0 0 7.449 0l6.62-4.73v10.473Zm0-13.527-8.064 5.76a3.971 3.971 0 0 1-4.552 0l-8.073-5.76v-1.37a2.07 2.07 0 0 1 2.069-2.068h16.551a2.07 2.07 0 0 1 2.07 2.069v1.37Z"/>
@@ -780,7 +792,7 @@
 
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script>
   const hamburgerBtn = document.getElementById('hamburger-btn');
   const mobileMenu   = document.getElementById('mobile-menu');
 
@@ -790,4 +802,13 @@
     hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
   });
 
-  mobileMen
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      mobileMenu.classList.remove('is-open');
+      hamburgerBtn.classList.remove('is-active');
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>
